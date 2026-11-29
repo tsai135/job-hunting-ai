@@ -569,6 +569,59 @@
     margin-bottom: 25px;
 }
 
+.match-analysis {
+    margin: 0 0 24px;
+    padding: 18px 18px 6px;
+    background: #14151C;
+    border: 1px solid #363944;
+    border-radius: 8px;
+}
+
+.analysis-summary {
+    color: #D4D6E0;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 16px;
+}
+
+.analysis-group {
+    margin-bottom: 14px;
+}
+
+.analysis-group h4 {
+    color: #A0A3B2;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin: 0 0 8px;
+}
+
+.analysis-group ul {
+    margin: 0;
+    padding-left: 18px;
+    color: #A6A9B8;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.analysis-tip {
+    color: #D4D6E0;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 4px 0 14px;
+}
+
+.analysis-tip span {
+    display: block;
+    color: #A0A3B2;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
 /* PR3: Additional job information */
 
 .job-details {

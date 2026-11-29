@@ -180,6 +180,43 @@
                         {{ match.job.description }}
                     </p>
 
+                    {% if match.analysis %}
+                    <section class="match-analysis" aria-label="Match insights">
+                        <p class="analysis-summary">
+                            {{ match.analysis.fit_summary }}
+                        </p>
+
+                        {% if match.analysis.strengths %}
+                        <div class="analysis-group">
+                            <h4>Strengths</h4>
+                            <ul>
+                                {% for item in match.analysis.strengths %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        {% if match.analysis.skill_gaps %}
+                        <div class="analysis-group">
+                            <h4>Skill gaps</h4>
+                            <ul>
+                                {% for item in match.analysis.skill_gaps %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        {% if match.analysis.tailoring_tip %}
+                        <p class="analysis-tip">
+                            <span>Tailoring tip</span>
+                            {{ match.analysis.tailoring_tip }}
+                        </p>
+                        {% endif %}
+                    </section>
+                    {% endif %}
+
                     <!-- Match score progress -->
                     <div
                         class="match-progress"
