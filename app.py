@@ -12,6 +12,7 @@ import database
 from services.resume_parser import UnreadablePDFError, parse_resume
 from services.job_data import search_jobs
 from services.matching import rank_jobs
+from services.match_analyzer import analyze_matches
 from services.seniority import (
     infer_job_seniority,
     adjust_seniority,
@@ -164,6 +165,11 @@ def create_app(test_config=None):
             matches = matches[:10]
         except (OpenAIError, RuntimeError, ValueError, UnreadablePDFError) as exc:
             return render_template("upload.html", error=str(exc)), 503
+
+        try:
+            matches = analyze_matches(profile, matches)
+        except (OpenAIError, RuntimeError, ValueError, KeyError, TypeError):
+            app.logger.warning("Match analysis unavailable.")
 
         # Clifton: persist completed searches
         try:

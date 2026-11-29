@@ -216,6 +216,16 @@ def extract_resume_skills(resume):
     if not resume:
         return []
 
+    provided_skills = resume.get("resume_skills")
+    if isinstance(provided_skills, list) and provided_skills:
+        return list(
+            dict.fromkeys(
+                skill.strip()
+                for skill in provided_skills
+                if isinstance(skill, str) and skill.strip()
+            )
+        )
+
     core_competencies = resume.get("core_competencies", {})
 
     if not core_competencies:
@@ -236,6 +246,10 @@ def prepare_resume_text(resume):
     """
     Prepare a candidate profile text for embedding.
     """
+    ideal_job_description = resume.get("ideal_job_description")
+    if isinstance(ideal_job_description, str) and ideal_job_description.strip():
+        return ideal_job_description.strip()
+
     candidate_profile = resume.get("candidate_profile", {})
     core_competencies = resume.get("core_competencies", {})
     experiences = resume.get("professional_experience", [])
