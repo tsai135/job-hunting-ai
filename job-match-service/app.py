@@ -6,7 +6,7 @@ import json
 
 # Third-party libraries.
 import chromadb
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
 
 
@@ -216,19 +216,23 @@ def extract_resume_skills(resume):
     if not resume:
         return []
 
-    provided_skills = resume.get("resume_skills")
-    if isinstance(provided_skills, list) and provided_skills:
-        return list(
-            dict.fromkeys(
-                skill.strip()
-                for skill in provided_skills
-                if isinstance(skill, str) and skill.strip()
-            )
-        )
+    # Prefer the new resume_skills or skills fields.
+    resume_skills = resume.get("resume_skills")
 
+    if not isinstance(resume_skills, list):
+        resume_skills = resume.get("skills")
+
+    if isinstance(resume_skills, list) and resume_skills:
+        return list(dict.fromkeys(
+            skill.strip()
+            for skill in resume_skills
+            if isinstance(skill, str) and skill.strip()
+        ))
+
+    # Fall back to the original core_competencies fields.
     core_competencies = resume.get("core_competencies", {})
 
-    if not core_competencies:
+    if not core_competencies or not isinstance(core_competencies, dict):
         return []
 
     # Extract skills from all categories.
@@ -236,8 +240,9 @@ def extract_resume_skills(resume):
         skill
         for category in ["technical_skills", "domain_knowledge", "tools_and_frameworks"]
         for skill in core_competencies.get(category, [])
+        if isinstance(skill, str) and skill.strip()
     ]
-
+    
     # Remove duplicates while preserving the original order.
     return list(dict.fromkeys(resume_skills)) 
 
@@ -246,9 +251,13 @@ def prepare_resume_text(resume):
     """
     Prepare a candidate profile text for embedding.
     """
+    # Prefer the ideal job description for semantic matching.
     ideal_job_description = resume.get("ideal_job_description")
+
     if isinstance(ideal_job_description, str) and ideal_job_description.strip():
         return ideal_job_description.strip()
+
+    # Fall back to the original resume text preparation.
 
     candidate_profile = resume.get("candidate_profile", {})
     core_competencies = resume.get("core_competencies", {})
@@ -295,10 +304,7 @@ def prepare_resume_text(resume):
 # The index page.
 @app.route("/", methods=["GET"])
 def index():
-    return (
-        "Welcome to the Job Match Microservice!\n"
-        "By Ho Gia Bao Le\n"
-    )
+    return render_template("index.html")
 
 
 # Match and rank job postings based on the resume json.

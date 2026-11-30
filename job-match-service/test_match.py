@@ -11,6 +11,16 @@ URL = "http://127.0.0.1:3117/match"
 
 # Sample resume.
 resume = {
+    "resume_skills": [
+        "Python", "JavaScript", "C++", "SQL",
+        "Flask", "React", "Git", "Docker"
+    ],
+    "ideal_job_description": (
+        "Seeking a junior software developer role focused on backend development. "
+        "Interested in developing applications using Python, JavaScript, Flask, "
+        "REST APIs, and relational databases. Experience with software development "
+        "projects and database management."
+    ),
     "candidate_profile": {
         "inferred_seniority": "Junior",
         "primary_domain": "Software Development",
@@ -106,9 +116,10 @@ data = {
     "jobs": jobs
 }
 
+
 # Send the request to the microservice.
 try:
-    response = requests.post(URL, json=data)
+    response = requests.post(URL, json=data, timeout=30)
     response.raise_for_status()
 
     results = response.json()
@@ -132,6 +143,9 @@ try:
 except requests.exceptions.ConnectionError:
     print("Could not connect to the Flask microservice.")
     print("Make sure the application is running.")
+
+except requests.exceptions.Timeout:
+    print("The request timed out.")
 
 except requests.exceptions.HTTPError as error:
     print("Request failed:", error)
