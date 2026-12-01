@@ -5,6 +5,7 @@ const fileName = document.getElementById("fileName");
 const errorMessage = document.getElementById("errorMessage");
 const submitButton = document.getElementById("submitButton");
 const loadingMessage = document.getElementById("loadingMessage");
+const submitLabel = submitButton.textContent.trim();
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -59,6 +60,11 @@ fileInput.addEventListener("change", () => {
 });
 
 form.addEventListener("submit", (event) => {
+    if (submitButton.disabled) {
+        event.preventDefault();
+        return;
+    }
+
     clearError();
 
     const error = validateFile(fileInput.files[0]);
@@ -70,6 +76,15 @@ form.addEventListener("submit", (event) => {
     }
 
     submitButton.disabled = true;
-    submitButton.textContent = "PROCESSING...";
-    loadingMessage.hidden = false;
+    submitButton.setAttribute("aria-busy", "true");
+    submitButton.textContent = "FINDING MATCHES…";
+    loadingMessage.textContent = "Comparing your resume with job listings. Your ranked matches will appear here when ready.";
+});
+
+// Browsers can restore the submitted form when someone returns with Back.
+window.addEventListener("pageshow", () => {
+    submitButton.disabled = false;
+    submitButton.removeAttribute("aria-busy");
+    submitButton.textContent = submitLabel;
+    loadingMessage.textContent = "";
 });

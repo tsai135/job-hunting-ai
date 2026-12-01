@@ -1,4 +1,3 @@
-
 """Connect the main application to Bao's job matching microservice."""
 
 import os
@@ -74,9 +73,18 @@ def rank_jobs(profile: dict, jobs: list[dict]) -> list[dict]:
 # Test script for integration.
 if __name__ == "__main__":
     profile = {
+        "resume_skills": [
+            "Python", "JavaScript", "SQL", "Flask", "Git"
+        ],
+        "ideal_job_description": (
+            "Seeking a junior software developer role focused on backend "
+            "development. Interested in building applications using Python, "
+            "Flask, JavaScript, SQL, and REST APIs."
+        ),
         "candidate_profile": {
             "inferred_seniority": "Junior",
             "primary_domain": "Software Development",
+            "career_trajectory": "Backend Development",
         },
         "executive_summary": "Junior developer with Python experience.",
         "core_competencies": {

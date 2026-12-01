@@ -55,16 +55,18 @@
                 Explore opportunities ranked around
                 your resume and career preferences.
             </p>
-            <p class="results-muted">Search {{ search_id }}</p>
+            {% if search_id is defined and search_id %}
+                <p class="results-muted">
+                    Search ID: {{ search_id }}
+                </p>
+            {% else %}
+                <p class="results-muted">
+                    Demo results using sample job data
+                </p>
+            {% endif %}
 
         </header>
 
-        {% if persistence_warning %}
-        <div role="alert" class="results-empty">
-            <h2>Results could not be saved</h2>
-            <p>Your results are shown below, but this search is not available in history. Please try again later.</p>
-        </div>
-        {% endif %}
         <!-- SEARCH SUMMARY -->
         <section class="results-summary"
                  aria-label="Search summary">
@@ -100,8 +102,11 @@
 
             <h2>Skills identified</h2>
 
+            {% set competencies = profile.get("core_competencies") or {} %}
+            {% set skills = competencies.get("technical_skills") or profile.get("skills") or [] %}
+
             <div class="skills-list">
-                {% for skill in profile.skills %}
+                {% for skill in skills %}
                     <span class="skill-tag">
                         {{ skill }}
                     </span>
@@ -142,6 +147,23 @@
                                 {{ match.job.title }}
                             </h3>
 
+                            <!-- Company and location -->
+                            {% if match.job.company or match.job.location %}
+                                <p class="job-details">
+                                    {% if match.job.company %}
+                                        <span>{{ match.job.company }}</span>
+                                    {% endif %}
+
+                                    {% if match.job.company and match.job.location %}
+                                        <span> · </span>
+                                    {% endif %}
+
+                                    {% if match.job.location %}
+                                        <span>{{ match.job.location }}</span>
+                                    {% endif %}
+                                </p>
+                            {% endif %}
+
                         </div>
 
                         <div class="match-score">
@@ -158,6 +180,43 @@
                         {{ match.job.description }}
                     </p>
 
+                    {% if match.analysis %}
+                    <section class="match-analysis" aria-label="Match insights">
+                        <p class="analysis-summary">
+                            {{ match.analysis.fit_summary }}
+                        </p>
+
+                        {% if match.analysis.strengths %}
+                        <div class="analysis-group">
+                            <h4>Strengths</h4>
+                            <ul>
+                                {% for item in match.analysis.strengths %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        {% if match.analysis.skill_gaps %}
+                        <div class="analysis-group">
+                            <h4>Skill gaps</h4>
+                            <ul>
+                                {% for item in match.analysis.skill_gaps %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        {% if match.analysis.tailoring_tip %}
+                        <p class="analysis-tip">
+                            <span>Tailoring tip</span>
+                            {{ match.analysis.tailoring_tip }}
+                        </p>
+                        {% endif %}
+                    </section>
+                    {% endif %}
+
                     <!-- Match score progress -->
                     <div
                         class="match-progress"
@@ -172,6 +231,18 @@
                             style="width: {{ [0, [match.score | float, 100] | min] | max }}%;"
                         ></div>
                     </div>
+
+                    {% set apply_url = match.job.url or match.job.redirect_url %}
+                    {% if apply_url %}
+                    <a
+                        class="job-apply"
+                        href="{{ apply_url }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Apply / View Listing
+                    </a>
+                    {% endif %}
 
                 </article>
 
@@ -198,11 +269,18 @@
         <!-- FOOTER ACTIONS -->
         <div class="results-actions">
 
-            <a href="/upload" class="results-action">
+            <a href="{{ url_for('upload_page') }}"
+                class="results-action">
                 UPLOAD ANOTHER RESUME
             </a>
 
-            <a href="/" class="results-home-link">
+            <a href="{{ url_for('history') }}"
+                class="results-action">
+                VIEW SEARCH HISTORY
+            </a>
+
+            <a href="{{ url_for('home') }}"
+                class="results-home-link">
                 BACK TO HOME
             </a>
 

@@ -283,8 +283,40 @@
     cursor: wait;
 }
 
-.upload-error[hidden],
-.upload-loading[hidden] {
+.upload-submit[aria-busy="true"]::before {
+    content: "";
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    margin-right: 0.65em;
+    vertical-align: -0.18em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: match-search-spin 0.9s linear infinite;
+}
+
+@keyframes match-search-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .upload-submit[aria-busy="true"]::before {
+        animation: none;
+    }
+}
+
+.upload-loading {
+    margin: 0;
+    color: #F4F4F6;
+    font-size: 14px;
+}
+
+.upload-loading:not(:empty) {
+    margin-bottom: 12px;
+}
+
+.upload-error[hidden] {
     display: none;
 }
 
@@ -569,6 +601,80 @@
     margin-bottom: 25px;
 }
 
+.match-analysis {
+    margin: 0 0 24px;
+    padding: 18px 18px 6px;
+    background: #14151C;
+    border: 1px solid #363944;
+    border-radius: 8px;
+}
+
+.analysis-summary {
+    color: #D4D6E0;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 16px;
+}
+
+.analysis-group {
+    margin-bottom: 14px;
+}
+
+.analysis-group h4 {
+    color: #A0A3B2;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin: 0 0 8px;
+}
+
+.analysis-group ul {
+    margin: 0;
+    padding-left: 18px;
+    color: #A6A9B8;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.analysis-tip {
+    color: #D4D6E0;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 4px 0 14px;
+}
+
+.analysis-tip span {
+    display: block;
+    color: #A0A3B2;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+/* PR3: Additional job information */
+
+.job-details {
+    margin: 8px 0;
+    font-size: 0.9rem;
+    color: #a8a8a8;
+    line-height: 1.5;
+}
+
+.job-seniority {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 5px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
 /* Match Score */
 
 .match-score {
@@ -609,6 +715,25 @@
     height: 100%;
     background: #D4D6E0;
     border-radius: 10px;
+}
+
+.job-apply {
+    display: inline-block;
+    margin-top: 20px;
+    background: #F4F4F6;
+    color: #101116;
+    padding: 12px 18px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.job-apply:hover {
+    background: #DCDDE4;
+    color: #101116;
 }
 
 /* Empty State */

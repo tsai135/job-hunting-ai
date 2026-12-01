@@ -3,3 +3,4 @@ Flask
 numpy
 python-dotenv
 requests
+gunicorn
