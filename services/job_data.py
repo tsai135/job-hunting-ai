@@ -2,11 +2,108 @@
 """Retrieve real job postings from Adzuna for the matching pipeline."""
 
 import os
+import re
+from html import unescape
 
 import requests
 from dotenv import load_dotenv
 
 load_dotenv()  # Read .env from the project directory (if present).
+
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_WHITESPACE_RE = re.compile(r"\s+")
+
+# (canonical name, match patterns). Longer aliases are checked first so
+# "Amazon Web Services" wins over a bare "AWS" collision and "Node.js"
+# is not split into "Node".
+_SKILL_PATTERNS: list[tuple[str, re.Pattern[str]]] = []
+
+
+def _compile_skill_patterns() -> list[tuple[str, re.Pattern[str]]]:
+    aliases: list[tuple[str, tuple[str, ...]]] = [
+        ("Google Cloud", ("google cloud platform", "google cloud", r"\bgcp\b")),
+        ("Machine Learning", ("machine learning",)),
+        ("REST APIs", ("restful apis", "rest apis", r"\brest\b")),
+        ("Node.js", ("node.js", "nodejs", r"\bnode\b")),
+        ("React", ("react.js", "reactjs", r"\breact\b")),
+        ("PostgreSQL", ("postgresql", r"\bpostgres\b")),
+        ("JavaScript", ("javascript", r"\bjs\b")),
+        ("TypeScript", ("typescript", r"\bts\b")),
+        ("TensorFlow", ("tensorflow",)),
+        ("PyTorch", ("pytorch",)),
+        ("Kubernetes", ("kubernetes", r"\bk8s\b")),
+        ("FastAPI", ("fastapi",)),
+        ("GraphQL", ("graphql",)),
+        ("MongoDB", ("mongodb",)),
+        ("Power BI", ("power bi", "powerbi")),
+        ("C++", (r"c\+\+",)),
+        ("C#", (r"c#", "csharp")),
+        ("AWS", ("amazon web services", r"\baws\b")),
+        ("Azure", (r"\bazure\b",)),
+        ("Docker", (r"\bdocker\b",)),
+        ("Python", (r"\bpython\b",)),
+        ("Django", (r"\bdjango\b",)),
+        ("Flask", (r"\bflask\b",)),
+        ("Spring", (r"\bspring\b",)),
+        ("Angular", (r"\bangular\b",)),
+        ("Vue", (r"\bvue(?:\.js|js)?\b",)),
+        ("Java", (r"\bjava\b",)),
+        ("Kotlin", (r"\bkotlin\b",)),
+        ("Swift", (r"\bswift\b",)),
+        ("Rust", (r"\brust\b",)),
+        ("Ruby", (r"\bruby\b",)),
+        ("Rails", (r"\brails\b",)),
+        ("PHP", (r"\bphp\b",)),
+        ("SQL", (r"\bsql\b",)),
+        ("MySQL", (r"\bmysql\b",)),
+        ("Redis", (r"\bredis\b",)),
+        ("Kafka", (r"\bkafka\b",)),
+        ("Spark", (r"\bspark\b",)),
+        ("Hadoop", (r"\bhadoop\b",)),
+        ("Pandas", (r"\bpandas\b",)),
+        ("NumPy", (r"\bnumpy\b",)),
+        ("Excel", (r"\bexcel\b",)),
+        ("Tableau", (r"\btableau\b",)),
+        ("Terraform", (r"\bterraform\b",)),
+        ("Linux", (r"\blinux\b",)),
+        ("Git", (r"\bgit\b",)),
+        ("HTML", (r"\bhtml\b",)),
+        ("CSS", (r"\bcss\b",)),
+        ("Go", (r"\bgolang\b", r"\bgo lang\b")),
+    ]
+    compiled: list[tuple[str, re.Pattern[str]]] = []
+    for canonical, patterns in aliases:
+        combined = "|".join(patterns)
+        compiled.append(
+            (canonical, re.compile(combined, re.IGNORECASE))
+        )
+    return compiled
+
+
+_SKILL_PATTERNS = _compile_skill_patterns()
+
+
+def _plain_text(value: str) -> str:
+    text = unescape(value or "")
+    text = _HTML_TAG_RE.sub(" ", text)
+    return _WHITESPACE_RE.sub(" ", text).strip()
+
+
+def extract_job_skills(*parts: str) -> list[str]:
+    """Pull canonical skills mentioned in Adzuna title/description text."""
+    haystack = _plain_text(" ".join(part or "" for part in parts))
+    if not haystack:
+        return []
+
+    found: list[str] = []
+    seen: set[str] = set()
+    for canonical, pattern in _SKILL_PATTERNS:
+        if canonical.casefold() in seen:
+            continue
+        if pattern.search(haystack):
+            seen.add(canonical.casefold())
+            found.append(canonical)
+    return found
 
 
 class JobSearchError(RuntimeError):
@@ -110,15 +207,17 @@ def search_jobs(profile: dict, preferences: dict) -> list[dict]:
 
         company = item.get("company") or {}
         job_location = item.get("location") or {}
+        title = item["title"]
+        description = item.get("description") or ""
         jobs.append({
             "id": str(item.get("id") or ""),
-            "title": item["title"],
-            "description": item.get("description") or "",
+            "title": title,
+            "description": description,
             "company": company.get("display_name", "") if isinstance(company, dict) else "",
             "location": job_location.get("display_name", "") if isinstance(job_location, dict) else "",
             "url": item.get("redirect_url") or "",
             "requirements": {
-                "job_skills": []
+                "job_skills": extract_job_skills(title, description),
             },
         })
 
