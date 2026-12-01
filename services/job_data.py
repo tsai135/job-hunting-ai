@@ -118,6 +118,7 @@ DEMO_JOBS = [
         "company": "Demo Labs",
         "location": "Remote",
         "url": "https://example.com/jobs/demo-python",
+        "redirect_url": "https://example.com/jobs/demo-python",
         "requirements": {
             "job_skills": ["Python", "Flask", "SQL"]
         },
@@ -129,6 +130,7 @@ DEMO_JOBS = [
         "company": "Prototype Systems",
         "location": "Remote",
         "url": "https://example.com/jobs/demo-software",
+        "redirect_url": "https://example.com/jobs/demo-software",
         "requirements": {
             "job_skills": ["Python", "JavaScript", "React"]
         },
@@ -140,6 +142,7 @@ DEMO_JOBS = [
         "company": "Sample Analytics",
         "location": "New York",
         "url": "https://example.com/jobs/demo-data",
+        "redirect_url": "https://example.com/jobs/demo-data",
         "requirements": {
             "job_skills": ["SQL", "Python"]
         },
@@ -209,13 +212,15 @@ def search_jobs(profile: dict, preferences: dict) -> list[dict]:
         job_location = item.get("location") or {}
         title = item["title"]
         description = item.get("description") or ""
+        listing_url = item.get("redirect_url") or ""
         jobs.append({
             "id": str(item.get("id") or ""),
             "title": title,
             "description": description,
             "company": company.get("display_name", "") if isinstance(company, dict) else "",
             "location": job_location.get("display_name", "") if isinstance(job_location, dict) else "",
-            "url": item.get("redirect_url") or "",
+            "url": listing_url,
+            "redirect_url": listing_url,
             "requirements": {
                 "job_skills": extract_job_skills(title, description),
             },

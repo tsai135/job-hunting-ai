@@ -232,6 +232,18 @@
                         ></div>
                     </div>
 
+                    {% set apply_url = match.job.url or match.job.redirect_url %}
+                    {% if apply_url %}
+                    <a
+                        class="job-apply"
+                        href="{{ apply_url }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Apply / View Listing
+                    </a>
+                    {% endif %}
+
                 </article>
 
             {% else %}

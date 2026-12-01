@@ -58,3 +58,5 @@ def test_search_jobs_live_payload_uses_extracted_skills(monkeypatch):
     jobs = search_jobs({}, {"role": "Python Developer", "location": "Remote"})
 
     assert jobs[0]["requirements"]["job_skills"] == ["Python", "Flask", "SQL"]
+    assert jobs[0]["url"] == "https://example.com/job/99"
+    assert jobs[0]["redirect_url"] == "https://example.com/job/99"
